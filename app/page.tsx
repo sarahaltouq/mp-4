@@ -1,65 +1,109 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
-  return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+import { useState } from "react"; //getting react hook
+
+export default function Home() { //main page component home
+    const [city, setCity] = useState(""); //city state var and starting empty string
+    const [data, setData] = useState(null); //data state var and starting null
+    const [error, setError] = useState(""); //error state var and starting empty string
+
+    async function handleSubmit(event) { //the user clicking submit is the event
+        event.preventDefault();
+        setError("");
+        setData(null);
+
+        try {
+            const response = await fetch("/api/weather?city=" + city);
+            const result = await response.json();
+
+            if (!response.ok) {
+                setError("Error fetching data");
+                return;
+            }
+
+            setData(result);
+        } catch {
+            setError("Something went wrong");
+        }
+    }
+
+    let today = null;
+    if (data && data.days) {
+        today = data.days[0];
+    }
+
+    let umbrellawords = "";
+    let jacketwords = "";
+    let sunscreenwords = "";
+
+    if (today) {
+        if (today.precipprob >= 40) {
+            umbrellawords = "Bring umbrella pleaase";
+        } else {
+            umbrellawords = "No umbrella needed";
+        }
+
+        if (today.tempmax <= 50) {
+            jacketwords = "Wear jacket pleaaase";
+        } else {
+            jacketwords = "No jacket needed";
+        }
+
+        if (today.uvindex >= 6) {
+            sunscreenwords = "Use sunscreen pleaase";
+        } else {
+            sunscreenwords = "No sunscreen needed";
+        }
+    }
+
+    return (
+        <div className="container">
+            <div className="card">
+                <h1>Weather Helper</h1>
+                <p>Enter your city</p>
+
+                <form onSubmit={handleSubmit}>
+                    <input
+                        className="input"
+                        type="text"
+                        placeholder="City"
+                        value={city}
+                        onChange={(event) => setCity(event.target.value)}
+                    />
+                    <button className="button" type="submit">
+                        Search
+                    </button>
+                </form>
+
+                {error && <p>{error}</p>}
+            </div>
+
+            {today && (
+                <div className="card">
+                    <h2>{data.resolvedAddress}</h2>
+                    <p>{today.conditions}</p>
+                    <p>Temp: {today.temp}°F</p>
+                    <p>High: {today.tempmax}°F</p>
+                    <p>Low: {today.tempmin}°F</p>
+
+                    <div className="advice-container">
+                        <div className="advice-box">
+                            <p>☔</p>
+                            <p>{umbrellawords}</p>
+                        </div>
+
+                        <div className="advice-box">
+                            <p>🧥</p>
+                            <p>{jacketwords}</p>
+                        </div>
+
+                        <div className="advice-box">
+                            <p>🧴</p>
+                            <p>{sunscreenwords}</p>
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
-  );
+    );
 }
