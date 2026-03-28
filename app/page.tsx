@@ -4,10 +4,10 @@ import { useState } from "react"; //getting react hook
 
 export default function Home() { //main page component home
     const [city, setCity] = useState(""); //city state var and starting empty string
-    const [data, setData] = useState(null); //data state var and starting null
+    const [data, setData] = useState<any>(null); //data state var and starting null
     const [error, setError] = useState(""); //error state var and starting empty string
 
-    async function handleSubmit(event) { //the user clicking submit is the event
+    async function handleSubmit(event: any) { //the user clicking submit is the event
         event.preventDefault();
         setError("");
         setData(null);
