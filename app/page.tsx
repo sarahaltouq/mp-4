@@ -68,7 +68,7 @@ export default function Home() { //main page component home
                         type="text"
                         placeholder="City"
                         value={city}
-                        onChange={(event) => setCity(event.target.value)}
+                        onChange={(event: any) => setCity(event.target.value)}
                     />
                     <button className="button" type="submit">
                         Search
